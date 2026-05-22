@@ -1,0 +1,1975 @@
+
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المخزون - Inventory Management</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        body.dark-mode {
+            background-color: #121212;
+            /* color: #ffffff; */
+        }
+
+        #structure {
+            position: absolute;
+            max-width: 900px;
+            top: 10px;
+            width: 100%;
+            min-height: 550px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        #structure.dark-mode {
+            background-color: #1e1e1e;
+            /* color: #ffffff; */
+        }
+
+        /* الجزء العلوي (الهيدر) */
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+
+        #logo-company {
+            width: 15%;
+            height: 50px;
+            border-radius: 8px;
+            border: 1px solid #9fe9f2;
+            font: bold 14px Arial;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+        }
+
+        #frames {
+            width: 66%;
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+        }
+
+        .stat-box {
+            flex: 1;
+            background-color: #edfdfe;
+            border-radius: 8px;
+            border: 2px solid #9fe9f2;
+            font: bold 12px Arial;
+            text-align: center;
+            padding: 8px 5px;
+            box-sizing: border-box;
+        }
+
+        #profile {
+            width: 15%;
+            height: 50px;
+            border-radius: 8px;
+            border: 1px solid #9fe9f2;
+            font: bold 14px Arial;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+        }
+
+        /* محتوى لوحة التحكم السفلي */
+        .main-content {
+            display: flex;
+            gap: 20px;
+            height: 400px;
+        }
+
+        /* شريط الأزرار الجانبي */
+        #the-buttons {
+            background-color: #edfdfe;
+            width: 60px;
+            padding: 10px 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border: 3px solid #9fe9f2;
+            border-radius: 12px;
+            box-sizing: border-box;
+            align-items: center;
+        }
+        #the-buttons button {
+            background-color: #ffffff;
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 8px;
+            box-shadow: -2px 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        #the-buttons button:hover {
+            background-color: #9fe9f2;
+            transform: scale(1.05);
+        }
+
+        .imge {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+        }
+
+        /* منطقة عرض الإطارات */
+        .content-frames {
+            flex: 1;
+            position: relative;
+            background-color: #edfdfe;
+            border: 3px solid #9fe9f2;
+            border-radius: 12px;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow: auto;
+        }
+
+        /* الإطارات مخفية الافتراضي */
+        .app-frame {
+            display: none;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+        }
+
+        /* الإطار النشط */
+        .app-frame.active {
+            display: block;
+        }
+
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* =========================================================================== */
+
+        /* .................. in calculator */
+        .Order-invoice{
+            display: flex;
+            width: 50%;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 10px;
+        }
+
+        .hidden-frame-oi{
+            display: none;
+
+        }
+        .hidden-frame-oi.active{
+            display: block;
+        }
+
+        .calculator-order{
+            /* position: absolute; */
+            top: 10px;
+            width: 50%;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid #9fe9f2;
+            font: bold 14px Arial;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #9fe9f2;
+        }
+        .calculator-invoice{
+            /* position: absolute; */
+            top: 10px;
+            width: 50%;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid #9fe9f2;
+            font: bold 14px Arial;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+        }
+
+        /* ... in caculator in order */
+        .content-table{
+            position: absolute;
+            top: 60px;
+            left: 5px;
+            width: 93%;
+            height: 30px;
+            border-radius: 8px 8px 0px 0px; 
+            /* padding: 0px 5px; */
+            border: 2px solid #9fe9f2;
+            font: bold 14px Arial;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            background-color: #ffffff;
+            overflow: hidden;
+        }
+        .content-table div{ 
+            flex: 1;
+            /* padding: 1px; */
+            border-right: 2px solid #9fe9f2; 
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            /* width: 30px; */
+            box-sizing: border-box;
+        }
+        .content-table div:last-child {
+            border-right: none;
+        }
+
+        .table-order{
+            position: absolute;
+            top: 90px;
+            left: 5px;
+            width: 93%;
+            height: 200px; 
+            border: 2px solid #9fe9f2;
+            font: bold 12px Arial;
+            display: flex;
+            flex-direction: column;
+            /* align-items: center; */
+            /* justify-content: center; */
+            background-color: #ffffff;
+            overflow-y: auto;
+        }
+        
+        .content-table-order{ 
+            /* flex: 1; */
+            /* position: relative; */
+            border-bottom: 2px solid #9fe9f2; 
+            /* text-align: center; */
+            display: flex;
+            height: 30px;
+            min-height: 30px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .content-table-order div{
+            /* position: relative; */
+            border-right: 2px solid #9fe9f2; 
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            padding: 1px;
+            flex: 1;
+            /* width: 100%; */
+            box-sizing: border-box;
+        }
+        .content-table-order div:last-child {
+            border-right: none;
+        }
+        .content-table-order button{
+            /* position: relative; */
+            background-color: #ffffff;
+            border: none;
+            border-right: 2px solid #9fe9f2; 
+            font: bold 12px Arial;
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            padding: 1px;
+            flex: 1;
+            /* width: 100%; */
+            box-sizing: border-box;
+        }
+        .content-table-order button:last-child {
+            border-right: none;
+        }
+
+        .Total-table{
+            position: absolute;
+            top: 292px;
+            left: 5px;
+            width: 93%;
+            height: 30px;
+            border-radius: 0px 0px 8px 8px;  
+            border: 2px solid #9fe9f2;
+            font: bold 14px Arial;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            background-color: #ffffff;
+            overflow: auto;
+        }
+        .Total-table div{ 
+            flex: 1; 
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            width: 30px;
+            min-height: 30px;
+            box-sizing: border-box;
+        }
+
+        .last-line-itemcode{
+            position: absolute;
+            top: 330px;
+            left: 5px;
+            width: 93%;
+            height: 30px;
+            /* border-radius: 0px 0px 8px 8px;   */
+            /* border: 2px solid #9fe9f2; */
+            font: bold 14px Arial;
+            align-items: center;
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            /* background-color: #ffffff; */
+            overflow: auto;
+            gap: 10px;
+        }
+        .last-line-itemcode div:nth-child(1){
+            
+            /* height: 30px; */
+            font: bold 12px Arial;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* ... in calculator in invoice  */
+        .logo-your-compeny{
+            position: absolute;
+            top: 60px;
+            left: 5px;
+            width: 93%;
+            height: 100px;
+            border-radius: 8px 8px 0px 0px; 
+            border: 2px solid #9fe9f2;
+            font: bold 14px Arial;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            background-color: #ffffff;
+            overflow: auto;
+        }
+        .content-table2{
+            position: absolute;
+            top: 160px;
+            left: 5px;
+            width: 93%;
+            height: 30px;
+            border: 2px solid #9fe9f2;
+            font: bold 14px Arial;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            background-color: #ffffff;
+            overflow: hidden;
+        }
+        .content-table2 div{ 
+            flex: 1;
+            border-right: 2px solid #9fe9f2; 
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            box-sizing: border-box;
+        }
+        .content-table2 div:last-child {
+            border-right: none;
+        }
+
+        .table-invoice{ 
+            position: absolute;
+            top: 190px;
+            left: 5px;
+            width: 93%;
+            height: 90px; 
+            border: 2px solid #9fe9f2;
+            font: bold 12px Arial;
+            display: flex;
+            flex-direction: column;
+            background-color: #ffffff;
+            overflow-y: auto;
+        }
+        
+        .content-table-invoice{ 
+            
+            border-bottom: 2px solid #9fe9f2; 
+            
+            display: flex;
+            height: 30px;
+            min-height: 30px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .content-table-invoice div{
+            border-right: 2px solid #9fe9f2; 
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            padding: 1px;
+            flex: 1;
+            box-sizing: border-box;
+        }
+        .content-table-invoice div:last-child {
+            border-right: none;
+        }
+        .content-table-invoice button{
+            background-color: #ffffff;
+            border: none;
+            border-right: 2px solid #9fe9f2; 
+            font: bold 12px Arial;
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            padding: 1px;
+            flex: 1;
+            box-sizing: border-box;
+        }
+        .content-table-invoice button:last-child {
+            border-right: none;
+        }
+
+        .Total-table2{
+            position: absolute;
+            top: 280px;
+            left: 5px;
+            width: 93%;
+            height: 30px;
+            border-top: 2px solid #9fe9f2;
+            border-left: 2px solid #9fe9f2;
+            border-right: 2px solid #9fe9f2;
+            font: bold 14px Arial;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            background-color: #ffffff;
+            overflow: auto;
+        }
+        .Total-table2 div{ 
+            flex: 1; 
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            min-height: 30px;
+            box-sizing: border-box;
+        }
+
+        .frame-amount-rest{
+            position: absolute;
+            top: 311px;
+            left: 5px;
+            width: 93%;
+            height: 40px;  
+            border-left: 2px solid #9fe9f2;
+            border-right: 2px solid #9fe9f2;
+            border-bottom: 2px solid #9fe9f2;
+            font: bold 12px Arial;
+            align-items: center;
+            display: flex;
+            /* justify-content: center; */
+            background-color: #ffffff;
+            overflow: auto;
+            gap: 5px;
+        }
+        .frame-amount-rest div{ 
+            padding: 0px 20px;
+            width: 50%;
+            
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex; 
+            box-sizing: border-box;
+        }
+        .frame-amount-rest div span{
+            flex: 1; 
+            /* width: 20%; */
+            height: 30px;
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex; 
+            box-sizing: border-box;
+        }
+        .frame-amount-rest div input{
+            flex: 1; 
+            width: 20%;
+            height: 30px;
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex; 
+            box-sizing: border-box;
+        }
+
+        .finish{
+            position: absolute;
+            top: 350px;
+            left: 5px;
+            width: 93%;
+            height: 40px; 
+            font: bold 12px Arial;
+            align-items: center;
+            display: flex;
+            overflow: auto;
+            gap: 5px;
+        }
+
+        .finish button{
+            background-color: #9fe9f2;
+            border: none;
+            font: bold 14px Arial;
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            padding: 1px 20px;
+            box-sizing: border-box;
+        }
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* in stock low stock */
+        /*  ... stock ... */
+        .stock-stock{
+            position: absolute;
+            top: 0px;
+            left: 0px;
+            width: 100%;
+            height: 30px;
+            font: bold 16px Arial;
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+            
+        }
+
+        .content-table-stock{
+            position: absolute;
+            top: 30px;
+            left: 3%;
+            width: 93%;
+            height: 30px;
+            border: 2px solid #9fe9f2;
+            border-radius: 8px 8px 0px 0px;
+            color: #227f98;
+            font: bold 12px Arial;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            /* background-color: #ffffff; */
+            overflow: hidden;
+        }
+        .content-table-stock div{ 
+            flex: 1;
+            border-right: 2px solid #9fe9f2; 
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            box-sizing: border-box;
+        }
+        .content-table-stock div:last-child {
+            border-right: none;
+        }
+
+        .table-stock{ 
+            position: absolute;
+            top: 61px;
+            left: 3%;
+            width: 93%;
+            height: 150px; 
+            border: 2px solid #9fe9f2;
+            font: bold 12px Arial;
+            display: flex;
+            flex-direction: column;
+            /* background-color: #edfdfe; */
+            overflow-y: auto;
+        }
+        
+        .line-table-stock{ 
+            
+            border-bottom: 2px solid #9fe9f2; 
+            
+            display: flex;
+            height: 30px;
+            min-height: 30px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .line-table-stock div{
+            border-right: 2px solid #9fe9f2; 
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            padding: 1px;
+            flex: 1;
+            box-sizing: border-box;
+        }
+        .line-table-stock div:last-child {
+            border-right: none;
+        }
+
+        /* ... low stock ... */
+        .stock-lowstock{
+            position: absolute;
+            top: 230px;
+            left: 0px;
+            width: 100%;
+            height: 30px;
+            border-top: 3px solid #9fe9f2;
+            font: bold 16px Arial;
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+            
+        }
+
+        .content-table-lowstock{
+            position: absolute;
+            top: 259.1px;
+            left: 3%;
+            width: 93%;
+            height: 30px;
+            border: 2px solid #9fe9f2;
+            border-radius: 8px 8px 0px 0px;
+            color: #227f98;
+            font: bold 12px Arial;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            /* background-color: #ffffff; */
+            overflow: hidden;
+        }
+        .content-table-lowstock div{ 
+            flex: 1;
+            border-right: 2px solid #9fe9f2; 
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            box-sizing: border-box;
+        }
+        .content-table-lowstock div:last-child {
+            border-right: none;
+        }
+
+        .table-lowstock{ 
+            position: absolute;
+            top: 290px;
+            left: 3%;
+            width: 93%;
+            height: 150px; 
+            border: 2px solid #9fe9f2;
+            font: bold 12px Arial;
+            display: flex;
+            flex-direction: column;
+            /* background-color: #ffffff; */
+            overflow-y: auto;
+        }
+        
+        .line-table-lowstock{ 
+            border-bottom: 2px solid #9fe9f2; 
+            display: flex;
+            height: 30px;
+            min-height: 30px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .line-table-lowstock div{
+            border-right: 2px solid #9fe9f2; 
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            padding: 1px;
+            flex: 1;
+            box-sizing: border-box;
+        }
+        .line-table-lowstock div:last-child {
+            border-right: none;
+        }
+
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* in product */
+        .search-id-products{
+            position: absolute;
+            top: 10px;
+            left: 3%;
+            width: 70%;
+            height: 30px;
+            /* padding: 5px; */
+            border: 2px solid #9fe9f2;
+            border-radius: 8px;
+            font: bold 16px Arial;
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+            gap: 10px;
+        }
+        .search-id-products input{
+            /* flex: 1;  */
+            /* width: 20%; */
+            /* height: 30px; */
+            width: 70%;
+            height: 90%;
+            font: bold 16px Arial;
+            text-align: center;
+            align-items: center;
+            border: none;
+            border-radius: 5px;
+            justify-content: center;
+            display: flex; 
+            box-sizing: border-box
+        }
+        .search-id-products button{
+            /* flex: 1;  */
+            width: 20%;
+            height: 90%;
+            text-align: center;
+            align-items: center;
+            font: bold 14px Arial;
+            background-color: #67D4FF;
+            border: none;
+            border-radius: 5px;
+            color: rgb(255, 255, 255);
+            justify-content: center;
+            display: flex; 
+            box-sizing: border-box
+        }
+
+        .creat-id-products{
+            position: absolute;
+            top: 10px;
+            left: 75%;
+            width: 20%;
+            height: 30px;
+            border: 2px solid #9fe9f2;
+            border-radius: 8px;
+            font: bold 16px Arial;
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .creat-id-products button{
+            width: 90%;
+            height: 90%;
+            text-align: center;
+            align-items: center;
+            font: bold 14px Arial;
+            background-color: #9cec96;
+
+            border: none;
+            border-radius: 5px;
+            color: rgb(255, 255, 255);
+            justify-content: center;
+            display: flex; 
+            box-sizing: border-box
+        }
+
+        .products-products{
+            position: absolute;
+            top: 50px; 
+            left: 3%;
+            width: 93%;
+            height: 30px;
+            border-top: 2px solid #9fe9f2;
+            border-left: 2px solid #9fe9f2;
+            border-right: 2px solid #9fe9f2;
+            border-radius: 8px 8px 0px 0px;
+            font: bold 16px Arial;
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+            
+        }
+
+        .content-table-products{
+            position: absolute;
+            top: 80px;
+            left: 3%;
+            width: 93%;
+            height: 30px;
+            border: 2px solid #9fe9f2;
+            border-radius: 0px;
+            color: #227f98;
+            font: bold 12px Arial;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            /* background-color: #ffffff; */
+            overflow: hidden;
+        }
+        .content-table-products div{ 
+            flex: 1;
+            border-right: 2px solid #9fe9f2; 
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            box-sizing: border-box;
+        }
+        .content-table-products div:last-child {
+            border-right: none;
+        }
+
+        .table-products{ 
+            position: absolute;
+            top: 111px;
+            left: 3%;
+            width: 93%;
+            height: 250px; 
+            border: 2px solid #9fe9f2;
+            border-radius: 0px 0px 8px 8px;
+            font: bold 12px Arial;
+            display: flex;
+            flex-direction: column;
+            /* background-color: #ffffff; */
+            overflow-y: auto;
+        }
+        
+        .line-table-products{ 
+            border-bottom: 2px solid #9fe9f2; 
+            display: flex;
+            height: 30px;
+            min-height: 30px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .line-table-products div{
+            border-right: 2px solid #9fe9f2; 
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            padding: 1px;
+            flex: 1;
+            box-sizing: border-box;
+        }
+        .line-table-products div:last-child {
+            border-right: none;
+        }
+
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* in customers */
+        .search-id-customers{
+            position: absolute;
+            top: 10px;
+            left: 3%;
+            width: 70%;
+            height: 30px;
+            /* padding: 5px; */
+            border: 2px solid #9fe9f2;
+            border-radius: 8px;
+            font: bold 16px Arial;
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+            gap: 10px;
+        }
+        .search-id-customers input{ 
+            width: 70%;
+            height: 90%;
+            font: bold 12px Arial;
+            /* text-align: center; */
+            align-items: center;
+            border: none;
+            border-radius: 5px;
+            justify-content: center;
+            display: flex; 
+            box-sizing: border-box
+        }
+        .search-id-customers button{
+            /* flex: 1;  */
+            width: 20%;
+            height: 90%;
+            text-align: center;
+            align-items: center;
+            font: bold 14px Arial;
+            background-color: #67D4FF;
+            border: none;
+            border-radius: 5px;
+            color: rgb(255, 255, 255);
+            justify-content: center;
+            display: flex; 
+            box-sizing: border-box
+        }
+
+        .creat-id-customers{
+            position: absolute;
+            top: 10px;
+            left: 75%;
+            width: 20%;
+            height: 30px;
+            border: 2px solid #9fe9f2;
+            border-radius: 8px;
+            font: bold 16px Arial;
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .creat-id-customers button{
+            width: 90%;
+            height: 90%;
+            text-align: center;
+            align-items: center;
+            font: bold 14px Arial;
+            background-color: #9cec96;
+
+            border: none;
+            border-radius: 5px;
+            color: rgb(255, 255, 255);
+            justify-content: center;
+            display: flex; 
+            box-sizing: border-box
+        }
+
+        .customers-customers{
+            position: absolute;
+            top: 50px; 
+            left: 3%;
+            width: 93%;
+            height: 30px;
+            border-top: 2px solid #9fe9f2;
+            border-left: 2px solid #9fe9f2;
+            border-right: 2px solid #9fe9f2;
+            border-radius: 8px 8px 0px 0px;
+            font: bold 16px Arial;
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+            
+        }
+
+        .content-table-customers{
+            position: absolute;
+            top: 80px;
+            left: 3%;
+            width: 93%;
+            height: 30px;
+            border: 2px solid #9fe9f2;
+            border-radius: 0px;
+            color: #227f98;
+            font: bold 12px Arial;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            /* background-color: #ffffff; */
+            overflow: hidden;
+        }
+        .content-table-customers div{ 
+            flex: 1;
+            border-right: 2px solid #9fe9f2; 
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            box-sizing: border-box;
+        }
+        .content-table-customers div:last-child {
+            border-right: none;
+        }
+
+        .table-customers{ 
+            position: absolute;
+            top: 111px;
+            left: 3%;
+            width: 93%;
+            height: 250px; 
+            border: 2px solid #9fe9f2;
+            border-radius: 0px 0px 8px 8px;
+            font: bold 12px Arial;
+            display: flex;
+            flex-direction: column;
+            /* background-color: #ffffff; */
+            overflow-y: auto;
+        }
+        
+        .line-table-customers{ 
+            border-bottom: 2px solid #9fe9f2; 
+            display: flex;
+            height: 30px;
+            min-height: 30px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .line-table-customers div{
+            border-right: 2px solid #9fe9f2; 
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            padding: 1px;
+            flex: 1;
+            box-sizing: border-box;
+        }
+        .line-table-customers div:last-child {
+            border-right: none;
+        }
+
+
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* in truck */
+        .search-id-truk{
+            position: absolute;
+            top: 10px;
+            left: 3%;
+            width: 70%;
+            height: 30px;
+            /* padding: 5px; */
+            border: 2px solid #9fe9f2;
+            border-radius: 8px;
+            font: bold 16px Arial;
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+            gap: 10px;
+        }
+        .search-id-truk input{ 
+            width: 70%;
+            height: 90%;
+            font: bold 12px Arial;
+            /* text-align: center; */
+            align-items: center;
+            border: none;
+            border-radius: 5px;
+            justify-content: center;
+            display: flex; 
+            box-sizing: border-box
+        }
+        .search-id-truk button{
+            /* flex: 1;  */
+            width: 20%;
+            height: 90%;
+            text-align: center;
+            align-items: center;
+            font: bold 14px Arial;
+            background-color: #67D4FF;
+            border: none;
+            border-radius: 5px;
+            color: rgb(255, 255, 255);
+            justify-content: center;
+            display: flex; 
+            box-sizing: border-box
+        }
+
+        .creat-id-truk{
+            position: absolute;
+            top: 10px;
+            left: 75%;
+            width: 20%;
+            height: 30px;
+            border: 2px solid #9fe9f2;
+            border-radius: 8px;
+            font: bold 16px Arial;
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .creat-id-truk button{
+            width: 90%;
+            height: 90%;
+            text-align: center;
+            align-items: center;
+            font: bold 14px Arial;
+            background-color: #9cec96;
+
+            border: none;
+            border-radius: 5px;
+            color: rgb(255, 255, 255);
+            justify-content: center;
+            display: flex; 
+            box-sizing: border-box
+        }
+
+        .truk-truk{
+            position: absolute;
+            top: 50px; 
+            left: 3%;
+            width: 93%;
+            height: 30px;
+            border-top: 2px solid #9fe9f2;
+            border-left: 2px solid #9fe9f2;
+            border-right: 2px solid #9fe9f2;
+            border-radius: 8px 8px 0px 0px;
+            font: bold 16px Arial;
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+            
+        }
+
+        .content-table-truk{
+            position: absolute;
+            top: 80px;
+            left: 3%;
+            width: 93%;
+            height: 30px;
+            border: 2px solid #9fe9f2;
+            border-radius: 0px;
+            color: #227f98;
+            font: bold 12px Arial;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            /* background-color: #ffffff; */
+            overflow: hidden;
+        }
+        .content-table-truk div{ 
+            flex: 1;
+            border-right: 2px solid #9fe9f2; 
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            box-sizing: border-box;
+        }
+        .content-table-truk div:last-child {
+            border-right: none;
+        }
+
+        .table-truk{ 
+            position: absolute;
+            top: 111px;
+            left: 3%;
+            width: 93%;
+            height: 250px; 
+            border: 2px solid #9fe9f2;
+            border-radius: 0px 0px 8px 8px;
+            font: bold 12px Arial;
+            display: flex;
+            flex-direction: column;
+            /* background-color: #ffffff; */
+            overflow-y: auto;
+        }
+        
+        .line-table-truk{ 
+            border-bottom: 2px solid #9fe9f2; 
+            display: flex;
+            height: 30px;
+            min-height: 30px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .line-table-truk div{
+            border-right: 2px solid #9fe9f2; 
+            text-align: center;
+            align-items: center;
+            justify-content: center;
+            display: flex;
+            height: 100%;
+            padding: 1px;
+            flex: 1;
+            box-sizing: border-box;
+        }
+        .line-table-truk div:last-child {
+            border-right: none;
+        }
+
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* =========================================================================== */
+        /* in system */
+        .system{
+            position: absolute;
+            top: 0px;
+            left: 0;
+            width: 100%;
+            height: 30px;
+            /* padding: 5px; */
+            /* border: 2px solid #9fe9f2; */
+            border-radius: 8px;
+            font: bold 16px Arial;
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+            gap: 10px;
+        }
+
+        .courrency-used{
+            position: absolute;
+            top: 70px;
+            left: 10px;
+            width: 50%;
+            height: 30px;
+            /* border: 2px solid #9fe9f2; */
+            border-radius: 8px;
+            font: bold 12px Arial;
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            overflow: auto;
+        }
+        .courrency-used div:nth-child(1){
+            margin-left: 10px;
+            left: 0; 
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            overflow: hidden;
+        }
+        .courrency-used select{
+            margin-left: 10px;
+            height: 90%;
+            border: 2px solid #9fe9f2;
+            border-radius: 8px ;
+            /* font: bold 14px Arial; */
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            /* justify-content: center; */
+            overflow: hidden;
+        }
+         
+        .frameLanguage{
+            position: absolute;
+            top: 110px;
+            left: 10px;
+            width: 50%;
+            height: 30px;
+            /* border: 2px solid #9fe9f2; */
+            border-radius: 8px;
+            font: bold 12px Arial;
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            overflow: auto;
+        }
+        .frameLanguage div:nth-child(1){
+            margin-left: 10px;
+            left: 0; 
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            overflow: hidden;
+        }
+        .frameLanguage select{
+            margin-left: 10px;
+            height: 90%;
+            border: 2px solid #9fe9f2;
+            border-radius: 8px ;
+            /* font: bold 14px Arial; */
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            /* justify-content: center; */
+            overflow: hidden;
+        }
+
+        .framedark-mode{
+            position: absolute;
+            top: 150px;
+            left: 10px;
+            width: 50%;
+            height: 30px;
+            /* border: 2px solid #9fe9f2; */
+            border-radius: 8px;
+            font: bold 12px Arial;
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            overflow: auto;
+        }
+        .framedark-mode div:nth-child(1){
+            margin-left: 10px;
+            left: 0; 
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            overflow: hidden;
+        }
+        /* -----  */
+        .account{
+            position: absolute;
+            top: 200px;
+            left: 0;
+            width: 100%;
+            height: 30px; 
+            border-top: 3px solid #9fe9f2; 
+            font: bold 16px Arial;
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+            gap: 10px;
+        }
+        .usempa{ 
+            position: absolute;
+            top: 240px;
+            left: 0;
+            width: 50%;
+            height: 150px;
+            /* border: 2px solid #9fe9f2; */
+            border-radius: 8px;
+            font: bold 14px Arial;
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: auto;
+            gap: 5px;
+        }
+
+        .profile-system{ 
+            position: absolute;
+            top: 260px;
+            left: 50%;
+            width: 40%;
+            height: 120px;
+            border: 2px solid #9fe9f2;
+            border-radius: 8px;
+            font: bold 14px Arial;
+            color: #227f98;
+            align-items: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: auto;
+            gap: 5px;
+        }
+
+    </style>
+</head>
+<body>
+
+    
+    
+
+    <div id="structure">
+
+        <!-- القسم العلوي -->
+        <div class="header-container">
+            <div id="logo-company">Logo Co</div>
+
+            <div id="frames">
+                <div id="stok-prize" class="stat-box"><span class="Stock-Price">Stock Price</span><br>100.00 DZ</div>
+                <div id="total-products" class="stat-box"><span class="Total-Products">Total Products</span><br>1000.00 DZ</div>
+                <div id="total-sell" class="stat-box"><span class="Total-Sell">Total Sell</span><br>1000</div>
+                <div id="clients" class="stat-box"><span class="Clients">Clients</span><br>200</div>
+            </div>
+
+            <div id="profile">Profile</div>  
+        </div>
+
+        <!-- القسم السفلي الرئيسي -->
+        <div class="main-content">
+            
+            <!-- أزرار القائمة الجانبية -->
+            <div id="the-buttons">
+                <button id="btn-calculator" onclick="switchFrame('btn-calculator', 'frame-calculator')"><img src="icons/calclator.png" alt="Calc"  class="imge" onerror="this.style.display='none'; this.parentNode.innerText='🧮'"></button>
+                <button id="btn-stock"      onclick="switchFrame('btn-stock', 'frame-stock')"          ><img src="icons/icn1.png"      alt="Stock" class="imge" onerror="this.style.display='none'; this.parentNode.innerText='📦'"></button>
+                <button id="btn-products"   onclick="switchFrame('btn-products', 'frame-products')"    ><img src="icons/icn2.png"      alt="Prod"  class="imge" onerror="this.style.display='none'; this.parentNode.innerText='🏷️'"></button>
+                <button id="btn-reports"    onclick="switchFrame('btn-reports', 'frame-reports')"      ><img src="icons/ion3.png"      alt="Rep"   class="imge" onerror="this.style.display='none'; this.parentNode.innerText='📊'"></button>
+                <button id="btn-customers"  onclick="switchFrame('btn-customers', 'frame-customers')"  ><img src="icos/icon4.png"      alt="Cust"  class="imge" onerror="this.style.display='none'; this.parentNode.innerText='👥'"></button>
+                <button id="btn-truk"       onclick="switchFrame('btn-truk', 'frame-truk')"            ><img src="icons/icn5.png"      alt="Truck" class="imge" onerror="this.style.display='none'; this.parentNode.innerText='🚚'"></button>
+                <button id="btn-system"     onclick="switchFrame('btn-system', 'frame-system')"        ><img src="icons/ion6.png"      alt="Sys"   class="imge" onerror="this.style.display='none'; this.parentNode.innerText='⚙️'"></button>
+            </div>
+
+            <!-- منطقة عرض الصفحات (الإطارات) -->
+            <div class="content-frames">
+                <!-- إطار ترحيبي افتراضي -->
+                <div id="frame-welcome" class="app-frame">
+                    <h3>مرحباً بك في نظام إدارة المخزون</h3>
+                    <p>اضغط على أي زر من القائمة الجانبية لعرض الصفحة الخاصة به.</p>
+                </div>
+
+                <div id="frame-calculator" class="app-frame">
+                    
+                    <div class="Order-invoice">
+                        <button id="idcalculator-order"   class="calculator-order"   onclick="hidden0frame0oi('idcalculator-order'  ,'orderframe')"><span class="Order">Order</span></button>
+                        <button id="idcalculator-invoice" class="calculator-invoice" onclick="hidden0frame0oi('idcalculator-invoice','invoiceframe')"><span class="invoice">invoice</span></button>
+                    </div>
+
+                    <div id="orderframe" class="hidden-frame-oi active">
+                        <div class="content-table">
+                            <div class="ID-item">ID item</div> <div class="Name-item">Name item</div> <div class="Price">Price</div> <div class="Quantity">Quantity</div> <div class="Total">Total</div>
+                        </div>
+
+                        <div class="table-order">
+                            <div class="content-table-order">
+                                <div>i</div> <div>i</div> <div>i</div> <div>i</div> <div>i</div>
+                            </div>
+                            <div class="content-table-order">
+                                <div>N100222</div> <div>Milk</div> <button>150.00DZ</button> <button>2</button> <div>300.00DZ</div>
+                            </div>
+                            <div class="content-table-order">
+                                <div>N100222</div> <div>Milk</div> <button>150.00DZ</button> <button>2</button> <div>300.00DZ</div>
+                            </div>
+                            <div class="content-table-order">
+                                <div>N100222</div> <div>Milk</div> <button>150.00DZ</button> <button>2</button> <div>300.00DZ</div>
+                            </div>
+                            <div class="content-table-order">
+                                <div>N100222</div> <div>Milk</div> <button>150.00DZ</button> <button>2</button> <div>300.00DZ</div>
+                            </div>
+                            <div class="content-table-order">
+                                <div>N100222</div> <div>Milk</div> <button>150.00DZ</button> <button>2</button> <div>300.00DZ</div>
+                            </div>
+                            <div class="content-table-order">
+                                <div>N100222</div> <div>Milk</div> <button>150.00DZ</button> <button>2</button> <div>300.00DZ</div>
+                            </div>
+                            <!-- <div>rr</div> -->
+                        </div>
+
+                        <div class="Total-table">
+                            <div></div> <div></div> <div></div> <div class="Total">Total</div> <div> . . .</div>
+                        </div>
+                        <div class="last-line-itemcode">
+                            <div class="Item-Code">Item Code</div>
+                            <input class="codebar" type="text" placeholder="Entry code" >
+                            <button><div class="Entry">Entry</div></button>
+                            <button><div class="clear">clear</div></button>
+                        </div>
+
+                    </div>
+ 
+                    <div id="invoiceframe" class="hidden-frame-oi">
+                        <div class="logo-your-compeny"></div>
+                        <div class="content-table2">
+                            <div class="Number">Number</div> <div class="Name-item">Name item</div> <div class="Price">Price</div> <div class="Quantity">Quantity</div> <div class="Total">Total</div>
+                        </div>
+
+                        <div class="table-invoice">
+                            <div class="content-table-invoice">
+                                <div>i</div> <div>i</div> <div>i</div> <div>i</div> <div>i</div>
+                            </div>
+                            <div class="content-table-invoice">
+                                <div>N100222</div> <div>Milk</div> <button>150.00DZ</button> <button>2</button> <div>300.00DZ</div>
+                            </div> 
+                            <div class="content-table-invoice">
+                                <div>N100222</div> <div>Milk</div> <button>150.00DZ</button> <button>2</button> <div>300.00DZ</div>
+                            </div> 
+                            <!-- <div>rr</div> -->
+                        </div>
+
+                        <div class="Total-table2">
+                            <div></div> <div></div> <div></div> <div class="Total">Total</div> <div> . . .</div>
+                        </div>
+                        <div class="frame-amount-rest">
+                            <div><span class="Amount-paid">Amount paid : </span>
+                            <input></div>
+                            <div><span class="The-rest">The rest : </span>
+                            <input></div>
+                        </div>
+                        <div class="finish">
+                            <button class="ih"><div class="Finish">Finish</div></button>
+                        </div>
+
+                    </div>
+                    
+                </div>
+
+
+                <div id="frame-stock" class="app-frame">
+                    
+                    <div class="stock-stock"><span class="Stock">Stock</span></div>
+                    <div class="content-table-stock">
+                        <div class="Product">Product</div> <div class="class">class</div> <div class="amount">Amount</div> <div class="Entry-price">Entry price</div> <div class="Price">Price</div>
+                    </div>
+
+                    <div class="table-stock">
+                        <div class="line-table-stock">
+                            <div>i</div> <div>i</div> <div>i</div> <div>i</div> <div>i</div>
+                        </div>
+                        <div class="line-table-stock">
+                            <div>product A</div> <div>group a</div> <div>30</div> <div>200.00 DZ</div> <div>50.00 DZ</div>
+                        </div>
+                        <div class="line-table-stock">
+                            <div>product A</div> <div>group a</div> <div>30</div> <div>200.00 DZ</div> <div>50.00 DZ</div>
+                        </div>
+                        <div class="line-table-stock">
+                            <div>product A</div> <div>group a</div> <div>30</div> <div>200.00 DZ</div> <div>50.00 DZ</div>
+                        </div>
+                        <div class="line-table-stock">
+                            <div>product A</div> <div>group a</div> <div>30</div> <div>200.00 DZ</div> <div>50.00 DZ</div>
+                        </div>
+                        
+                    </div>
+                    <!-- ------------------------------ -->
+                    <div class="stock-lowstock"><div class="Low-Stock">Low Stock</div></div>
+                    <div class="content-table-lowstock">
+                        <div class="Product">Product</div> <div class="class">class</div> <div class="amount">Amount</div> <div class="Entry-price">Entry price</div> <div class="Price">Price</div>
+                    </div>
+
+                    <div class="table-lowstock">
+                        <div class="line-table-lowstock">
+                            <div>i</div> <div>i</div> <div>i</div> <div>i</div> <div>i</div>
+                        </div>
+                        <div class="line-table-lowstock">
+                            <div>product A</div> <div>group a</div> <div>30</div> <div>200.00 DZ</div> <div>50.00 DZ</div>
+                        </div>
+                        <div class="line-table-lowstock">
+                            <div>product A</div> <div>group a</div> <div>30</div> <div>200.00 DZ</div> <div>50.00 DZ</div>
+                        </div>
+                        <div class="line-table-lowstock">
+                            <div>product A</div> <div>group a</div> <div>30</div> <div>200.00 DZ</div> <div>50.00 DZ</div>
+                        </div>
+                        <div class="line-table-lowstock">
+                            <div>product A</div> <div>group a</div> <div>30</div> <div>200.00 DZ</div> <div>50.00 DZ</div>
+                        </div>
+                        
+                    </div>
+
+                </div>
+
+                <div id="frame-products" class="app-frame">
+
+                    <div class="search-id-products">
+                        <input>
+                        <button>🔍 <span class="Search">Search</span></button>
+                    </div>
+                    <div class="creat-id-products">
+                        <button>+ <span class="Creat-new">Creat new</span></button>
+                    </div>
+                    <div class="products-products"><span class="Products">Products</span></div>
+                    <div class="content-table-products">
+                        <div class="Product"><div>Product</div></div> <div class="class">class</div> <div class="amount">Amount</div> <div class="Entry-price">Entry price</div> <div class="Price">Price</div>
+                    </div>
+
+                    <div class="table-products">
+                        <div class="line-table-products">
+                            <div>i</div> <div>i</div> <div>i</div> <div>i</div> <div>i</div>
+                        </div>
+                        <div class="line-table-products">
+                            <div>product A</div> <div>group a</div> <div>30</div> <div>200.00 DZ</div> <div>50.00 DZ</div>
+                        </div>
+                        <div class="line-table-products">
+                            <div>product A</div> <div>group a</div> <div>30</div> <div>200.00 DZ</div> <div>50.00 DZ</div>
+                        </div>
+                        <div class="line-table-products">
+                            <div>product A</div> <div>group a</div> <div>30</div> <div>200.00 DZ</div> <div>50.00 DZ</div>
+                        </div>
+                        <div class="line-table-products">
+                            <div>product A</div> <div>group a</div> <div>30</div> <div>200.00 DZ</div> <div>50.00 DZ</div>
+                        </div>
+                        <div class="line-table-products">
+                            <div>product A</div> <div>group a</div> <div>30</div> <div>200.00 DZ</div> <div>50.00 DZ</div>
+                        </div>
+                        <div class="line-table-products">
+                            <div>product A</div> <div>group a</div> <div>30</div> <div>200.00 DZ</div> <div>50.00 DZ</div>
+                        </div>
+                        <div class="line-table-products">
+                            <div>product A</div> <div>group a</div> <div>30</div> <div>200.00 DZ</div> <div>50.00 DZ</div>
+                        </div>
+                        
+                    </div>
+
+                </div>
+
+                <div id="frame-reports" class="app-frame">
+                    <h3>التقارير المالية</h3>
+                    <p>الرسوم البيانية والتقارير تظهر هنا...</p>
+                </div>
+                
+                <div id="frame-customers" class="app-frame">
+                    <div class="search-id-customers">
+                        <input placeholder="Search id customer">
+                        <button>🔍 <span class="Search">Search</span></button>
+                    </div>
+                    <div class="creat-id-customers">
+                        <button><span class="Print">Print</span></button>
+                    </div>
+                    <div class="customers-customers"><span class="customers">Customers</span></div>
+                    <div class="content-table-customers">
+                        <div class="ID-customer">ID customer</div> <div class="Payment">Payment</div> <div class="Date-time">Date-time</div> <div class="Quantity">Quantity</div> <div class="invoice-number">invoice number</div> <div class="Payment">Payment</div>
+                    </div>
+
+                    <div class="table-customers">
+                        <div class="line-table-customers">
+                            <div>i</div> <div>i</div> <div>i</div> <div>i</div> <div>i</div> <div>i</div>
+                        </div>
+                        <div class="line-table-customers">
+                            <div>product A</div> <div>group a</div> <div>30</div> <div>200.00 DZ</div> <div>50.00 DZ</div> <div>50.00 DZ</div>
+                        </div>
+                        
+                    </div>
+
+                </div>
+
+                <div id="frame-truk" class="app-frame">
+                    <div class="search-id-truk">
+                        <input placeholder="Search id Truck">
+                        <button>🔍 <span class="Search">Search</span></button>
+                    </div>
+                    <div class="creat-id-truk">
+                        <button><span class="Print">Print</span></button>
+                    </div>
+                    <div class="truk-truk"><span class="Truck-Monitoring">Truck Monitoring</span></div>
+                    <div class="content-table-truk">
+                        <div class="ID-truck">ID truck</div> <div class="Quantity">Quantity</div> <div class="Date-time">Date-time</div> <div class="Return">Return</div> <div class="Remaining-value">Remaining value</div>
+                    </div>
+
+                    <div class="table-truk">
+                        <div class="line-table-truk">
+                            <div>i</div> <div>i</div> <div>i</div> <div>i</div> <div>i</div>
+                        </div>
+                        <div class="line-table-truk">
+                            <div>product A</div> <div>group a</div> <div>30</div> <div>200.00 DZ</div> <div>50.00 DZ</div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div id="frame-system" class="app-frame active">
+                    <div class="system">system</div>
+                    <div class="courrency-used">
+                        <span class="The-courrency-used">The courrency used</span>
+                        <select>
+                            <option hidden>DZD</option>
+                            <option value="dzd">DZD</option>
+                            <option value="usd">USD</option>
+                            <option value="eur">EUR</option>
+                        </select>
+                    </div>
+                    <div class="frameLanguage">
+
+                        <span class="Language">Language</span>
+                        <select id="Language-select" onchange="functionlanguage()">
+                            <option hidden>English</option>
+                            <option value="en">English</option>
+                            <option value="fr">Francais</option>
+                            <option value="ar">العربية</option>
+                        </select>
+                        
+                    </div>
+                    <div class="framedark-mode">
+                        <span class="Dark-mode">Dark mode</span>
+                        <input type="checkbox" id="dark-mode-toggle" style="width: 20px; height: 20px; margin-left: 10px;" onchange="toggleDarkMode()">
+                    </div>
+                    <!-- account -->
+                    <div class="account" class="account">Account</div>
+                    <div class="usempa">
+                        <div><span class="username">username</span>
+                            <input type="text" value="username" disabled>
+                        </div>
+                        <div><span class="Email">Email</span>
+                            <input type="email" value="email@gmail.com" disabled>
+                        </div>
+                        <div><span class="password">password</span>
+                            <input type="password" value="....." disabled>
+                        </div>
+                        
+                    </div>
+                    <div class="profile-system">profile  </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        function switchFrame(buttonId, frameId) {
+            // 1. إعادة اللون الأبيض لجميع الأزرار أولاً
+            const buttons = document.querySelectorAll('#the-buttons button');
+            buttons.forEach(btn => {
+                btn.style.backgroundColor = "#ffffff";
+            });
+
+            // 2. تلوين الزر المضغوط حالياً باللون الأزرق الفاتح
+            document.getElementById(buttonId).style.backgroundColor = "#9fe9f2";
+
+            // 3. إخفاء جميع الإطارات
+            const frames = document.querySelectorAll('.app-frame');
+            frames.forEach(frame => {
+                frame.classList.remove('active');
+            });
+
+            // 4. إظهار الإطار المطلوب فقط
+            document.getElementById(frameId).classList.add('active');
+        }
+
+        // =============================================
+        function hidden0frame0oi(buttonId, frameId){
+            
+            const buttons = document.querySelectorAll('.Order-invoice button');
+            buttons.forEach(btn => {
+                btn.style.backgroundColor = "#ffffff";
+            });
+
+            // 2. تلوين الزر المضغوط حالياً باللون الأزرق الفاتح
+            document.getElementById(buttonId).style.backgroundColor = "#9fe9f2";
+
+            // 3. إخفاء جميع الإطارات
+            const frames = document.querySelectorAll('.hidden-frame-oi');
+            frames.forEach(frame => {
+                frame.classList.remove('active');
+            });
+
+            // 4. إظهار الإطار المطلوب فقط
+            document.getElementById(frameId).classList.add('active');
+        }
+        
+        function clickbut(event){
+            if(event.key==="Enter"){
+                alert('ok');
+            }
+        }
+        
+        document.getElementById("codebar").addEventListener("keydown",clickbut)
+
+
+        // language function ...
+        function functionlanguage() {
+            const select = document.getElementById("Language-select");
+            const selectedLanguage = select.value;
+            // alert('Language changed to: ' + selectedLanguage);
+            if (selectedLanguage === "ar") {
+                // alert("تم تحويل اللغة إلى العربية");
+                document.querySelectorAll('.Stock-Price'       ).forEach(element=>{ element.innerText = 'سعر المخزون ';});
+                document.querySelectorAll('.Total-Products'    ).forEach(element=>{ element.innerText = 'إجمالي المنتجات';});
+                document.querySelectorAll('.Total-Sell'        ).forEach(element=>{ element.innerText = 'إجمالي المبيعات';});
+                document.querySelectorAll('.Clients'           ).forEach(element=>{ element.innerText = 'العملاء';});
+                document.querySelectorAll('.Order'             ).forEach(element=>{ element.innerText = 'الطلبات';});
+                document.querySelectorAll('.invoice'           ).forEach(element=>{ element.innerText = 'الفواتير';});
+                document.querySelectorAll('.ID-item'           ).forEach(element=>{ element.innerText = 'معرف المنتج';});
+                document.querySelectorAll('.Name-item'         ).forEach(element=>{ element.innerText = 'اسم المنتج';});
+                document.querySelectorAll('.Price'             ).forEach(element=>{ element.innerText = 'السعر';});
+                document.querySelectorAll('.Quantity'          ).forEach(element=>{ element.innerText = 'الكمية';});
+                document.querySelectorAll('.Total'             ).forEach(element=>{ element.innerText = 'الإجمالي';});
+                document.querySelectorAll('.Item-Code'         ).forEach(element=>{ element.innerText = 'كود المنتج';});
+                document.querySelectorAll('.Entry'             ).forEach(element=>{ element.innerText = 'إدخال';});
+                document.querySelectorAll('.clear'             ).forEach(element=>{ element.innerText = 'مسح ';});
+                document.querySelectorAll('.Number'            ).forEach(element=>{ element.innerText = 'الرقم';});
+                document.querySelectorAll('.Amount-paid'       ).forEach(element=>{ element.innerText = 'المبلغ المدفوع';});
+                document.querySelectorAll('.The-rest'          ).forEach(element=>{ element.innerText = 'الباقي';});
+                document.querySelectorAll('.Finish'            ).forEach(element=>{ element.innerText = 'إنهاء';});
+                document.querySelectorAll('.Product'           ).forEach(element=>{ element.innerText ='المنتج';});
+                document.querySelectorAll('.class'             ).forEach(element=>{ element.innerText = 'الصنف';});
+                document.querySelectorAll('.amount'            ).forEach(element=>{ element.innerText = 'الكمية';});
+                document.querySelectorAll('.Entry-price'       ).forEach(element=>{ element.innerText = 'سعر الدخول';});
+                document.querySelectorAll('.Stock'             ).forEach(element=>{ element.innerText = 'المخزون';});
+                document.querySelectorAll('.Low-Stock'         ).forEach(element=>{ element.innerText = 'المخزون المنخفض';});
+                document.querySelectorAll('.Creat-new'         ).forEach(element=>{ element.innerText = 'إنشاء جديد';});
+                document.querySelectorAll('.Search'            ).forEach(element=>{ element.innerText = 'بحث';});
+                document.querySelectorAll('.Products'          ).forEach(element=>{ element.innerText = 'المنتجات';});
+                document.querySelectorAll('.Print'             ).forEach(element=>{ element.innerText = 'طباعة';});
+                document.querySelectorAll('.customers'         ).forEach(element=>{ element.innerText = 'العملاء';});
+                document.querySelectorAll('.ID-customer'       ).forEach(element=>{ element.innerText = 'معرف العميل';});
+                document.querySelectorAll('.Payment'           ).forEach(element=>{ element.innerText = 'الدفع';});
+                document.querySelectorAll('.Date-time'         ).forEach(element=>{ element.innerText = 'التاريخ والوقت';});
+                document.querySelectorAll('.invoice-number'    ).forEach(element=>{ element.innerText = 'رقم الفاتورة';});
+                document.querySelectorAll('.Truck-Monitoring'  ).forEach(element=>{ element.innerText = 'مراقبة الشاحنات';});
+                document.querySelectorAll('.ID-truck'          ).forEach(element=>{ element.innerText = 'معرف الشاحنة';});
+                document.querySelectorAll('.Return'            ).forEach(element=>{ element.innerText = 'إرجاع';});
+                document.querySelectorAll('.Remaining-value'   ).forEach(element=>{ element.innerText = 'القيمة المتبقية';});
+                document.querySelectorAll('.system'            ).forEach(element=>{ element.innerText = 'النظام';});
+                document.querySelectorAll('.The-courrency-used').forEach(element=>{ element.innerText = 'العملة المستخدمة';});
+                document.querySelectorAll('.Language'          ).forEach(element=>{ element.innerText = 'اللغة';});
+                document.querySelectorAll('.Dark-mode'         ).forEach(element=>{ element.innerText = 'الوضع الداكن';});
+                document.querySelectorAll('.account'           ).forEach(element=>{ element.innerText = 'الحساب';});
+                document.querySelectorAll('.username'          ).forEach(element=>{ element.innerText = 'اسم المستخدم';});
+                document.querySelectorAll('.Email'             ).forEach(element=>{ element.innerText = 'البريد الإلكتروني';});
+                document.querySelectorAll('.password'          ).forEach(element=>{ element.innerText = 'كلمة المرور';});
+                
+                // هنا تضع كود تحويل اتجاه الصفحة وعرض النصوص العربية
+            } else if (selectedLanguage === "en") {
+                // alert("Language changed to English");
+                document.querySelectorAll('.Stock-Price'       ).forEach(element=>{ element.innerText = 'Stock Price';});
+                document.querySelectorAll('.Total-Products'    ).forEach(element=>{ element.innerText = 'Total Products';});
+                document.querySelectorAll('.Total-Sell'        ).forEach(element=>{ element.innerText = 'Total Sell';});
+                document.querySelectorAll('.Clients'           ).forEach(element=>{ element.innerText = 'Clients';});
+                document.querySelectorAll('.Order'             ).forEach(element=>{ element.innerText = 'Order';});
+                document.querySelectorAll('.invoice'           ).forEach(element=>{ element.innerText = 'invoice';});
+                document.querySelectorAll('.ID-item'           ).forEach(element=>{ element.innerText = 'ID item';});
+                document.querySelectorAll('.Name-item'         ).forEach(element=>{ element.innerText = 'Name item';});
+                document.querySelectorAll('.Price'             ).forEach(element=>{ element.innerText = 'Price';});
+                document.querySelectorAll('.Quantity'          ).forEach(element=>{ element.innerText = 'Quantity';});
+                document.querySelectorAll('.Total'             ).forEach(element=>{ element.innerText = 'Total';});
+                document.querySelectorAll('.Item-Code'         ).forEach(element=>{ element.innerText = 'Item Code';});
+                document.querySelectorAll('.Entry'             ).forEach(element=>{ element.innerText = 'Entry';});
+                document.querySelectorAll('.clear'             ).forEach(element=>{ element.innerText = 'clear';});
+                document.querySelectorAll('.Number'            ).forEach(element=>{ element.innerText = 'Number';});
+                document.querySelectorAll('.Amount-paid'       ).forEach(element=>{ element.innerText = 'Amount paid';});
+                document.querySelectorAll('.The-rest'          ).forEach(element=>{ element.innerText = 'The rest';});
+                document.querySelectorAll('.Finish'            ).forEach(element=>{ element.innerText =  'Finish';});
+                document.querySelectorAll('.Product'           ).forEach(element=>{ element.innerText = 'Product';});
+                document.querySelectorAll('.class'             ).forEach(element=>{ element.innerText = 'class';});
+                document.querySelectorAll('.amount'            ).forEach(element=>{ element.innerText = 'amount';});
+                document.querySelectorAll('.Entry-price'       ).forEach(element=>{ element.innerText = 'Entry price';});
+                document.querySelectorAll('.Stock'             ).forEach(element=>{ element.innerText = 'Stock';});
+                document.querySelectorAll('.Low-Stock'         ).forEach(element=>{ element.innerText = 'Low Stock';});
+                document.querySelectorAll('.Creat-new'         ).forEach(element=>{ element.innerText = 'Creat new';});
+                document.querySelectorAll('.Search'            ).forEach(element=>{ element.innerText = 'Search';});
+                document.querySelectorAll('.Products'          ).forEach(element=>{ element.innerText = 'Products';});
+                document.querySelectorAll('.Print'             ).forEach(element=>{ element.innerText = 'Print';});
+                document.querySelectorAll('.customers'         ).forEach(element=>{ element.innerText = 'customers';});
+                document.querySelectorAll('.ID-customer'       ).forEach(element=>{ element.innerText = 'ID customer';});
+                document.querySelectorAll('.Payment'           ).forEach(element=>{ element.innerText = 'Payment';});
+                document.querySelectorAll('.Date-time'         ).forEach(element=>{ element.innerText = 'Date-time';});
+                document.querySelectorAll('.invoice-number'    ).forEach(element=>{ element.innerText = 'invoice number';});
+                document.querySelectorAll('.Truck-Monitoring'  ).forEach(element=>{ element.innerText = 'Truck Monitoring';});
+                document.querySelectorAll('.ID-truck'          ).forEach(element=>{ element.innerText = 'ID truck';});
+                document.querySelectorAll('.Return'            ).forEach(element=>{ element.innerText = 'Return';});
+                document.querySelectorAll('.Remaining-value'   ).forEach(element=>{ element.innerText = 'Remaining value';});
+                document.querySelectorAll('.system'            ).forEach(element=>{ element.innerText = 'system';});    
+                document.querySelectorAll('.The-courrency-used').forEach(element=>{ element.innerText = 'The courrency used';});
+                document.querySelectorAll('.Language'          ).forEach(element=>{ element.innerText = 'Language';});
+                document.querySelectorAll('.Dark-mode'         ).forEach(element=>{ element.innerText = 'Dark mode';});
+                document.querySelectorAll('.account'           ).forEach(element=>{ element.innerText = 'Account';});
+                document.querySelectorAll('.username'          ).forEach(element=>{ element.innerText = 'username';});
+                document.querySelectorAll('.Email'             ).forEach(element=>{ element.innerText = 'Email';});
+                document.querySelectorAll('.password'          ).forEach(element=>{ element.innerText = 'password';});
+                
+                // هنا تضع كود تحويل اتجاه الصفحة وعرض النصوص الإنجليزية
+            } else if (selectedLanguage === "fr") {
+
+
+                // alert("Langue changée en Français");
+                document.querySelectorAll('.Stock-Price'       ).forEach(element=>{ element.innerText = 'Prix du stock';});
+                document.querySelectorAll('.Total-Products'    ).forEach(element=>{ element.innerText = 'Total des produits';});
+                document.querySelectorAll('.Total-Sell'        ).forEach(element=>{ element.innerText = 'Total des ventes';});
+                document.querySelectorAll('.Clients'           ).forEach(element=>{ element.innerText = 'Clients';});
+                // document.querySelectorAll('.Order'             ).forEach(element=>{ element.innerText = 'Commandes';});
+                // document.querySelectorAll('.invoice'           ).forEach(element=>{ element.innerText = 'Factures';});
+                document.querySelectorAll('.ID-item'           ).forEach(element=>{ element.innerText = 'ID article';});
+                document.querySelectorAll('.Name-item'         ).forEach(element=>{ element.innerText = 'Nom de l\'article';});
+                document.querySelectorAll('.Price'             ).forEach(element=>{ element.innerText = 'Prix';});
+                document.querySelectorAll('.Quantity'          ).forEach(element=>{ element.innerText = 'Quantité';});
+                document.querySelectorAll('.Total'             ).forEach(element=>{ element.innerText = 'Total';});
+                document.querySelectorAll('.Item-Code'         ).forEach(element=>{ element.innerText = 'Code de l\'article';});
+                document.querySelectorAll('.Entry'             ).forEach(element=>{ element.innerText = 'Entrée';});
+                document.querySelectorAll('.clear'             ).forEach(element=>{ element.innerText = 'Effacer';});
+                document.querySelectorAll('.Number'            ).forEach(element=>{ element.innerText = 'Numéro';});
+                document.querySelectorAll('.Amount-paid'       ).forEach(element=>{ element.innerText = 'Montant payé';});
+                document.querySelectorAll('.The-rest'          ).forEach(element=>{ element.innerText = 'Le reste';});
+                document.querySelectorAll('.Finish'            ).forEach(element=>{ element.innerText = 'Terminer';});
+                document.querySelectorAll('.Product'           ).forEach(element=>{ element.innerText = 'Produit';});
+                document.querySelectorAll('.class'             ).forEach(element=>{ element.innerText = 'Classe';});
+                document.querySelectorAll('.amount'            ).forEach(element=>{ element.innerText = 'Quantité';});
+                document.querySelectorAll('.Entry-price'       ).forEach(element=>{ element.innerText = 'Prix d\'entrée';});
+                document.querySelectorAll('.Stock'             ).forEach(element=>{ element.innerText = 'Stock';});
+                document.querySelectorAll('.Low-Stock'         ).forEach(element=>{ element.innerText = 'Stock faible';});
+                document.querySelectorAll('.Creat-new'         ).forEach(element=>{ element.innerText = 'Créer nouveau';});
+                document.querySelectorAll('.Search'            ).forEach(element=>{ element.innerText = 'Recherche';});
+                document.querySelectorAll('.Products'          ).forEach(element=>{ element.innerText = 'Produits';});
+                document.querySelectorAll('.Print'             ).forEach(element=>{ element.innerText = 'Imprimer';});
+                document.querySelectorAll('.customers'         ).forEach(element=>{ element.innerText = 'Clients';});
+                document.querySelectorAll('.ID-customer'       ).forEach(element=>{ element.innerText = 'ID client';});
+                document.querySelectorAll('.Payment'           ).forEach(element=>{ element.innerText = 'Paiement';});
+                document.querySelectorAll('.Date-time'         ).forEach(element=>{ element.innerText = 'Date et heure';});
+                document.querySelectorAll('.invoice-number'    ).forEach(element=>{ element.innerText = 'Numéro de facture';});
+                document.querySelectorAll('.Truck-Monitoring'  ).forEach(element=>{ element.innerText = 'Surveillance des camions';});
+                document.querySelectorAll('.ID-truck'          ).forEach(element=>{ element.innerText = 'ID camion';});
+                document.querySelectorAll('.Return'            ).forEach(element=>{ element.innerText = 'Retour';});
+                document.querySelectorAll('.Remaining-value'   ).forEach(element=>{ element.innerText = 'Valeur restante';});
+                document.querySelectorAll('.system'            ).forEach(element=>{ element.innerText = 'Système';});
+                document.querySelectorAll('.The-courrency-used').forEach(element=>{ element.innerText = 'La monnaie utilisée';});
+                document.querySelectorAll('.Language'          ).forEach(element=>{ element.innerText = 'Langue';});
+                document.querySelectorAll('.Dark-mode'         ).forEach(element=>{ element.innerText = 'Mode sombre';});
+                document.querySelectorAll('.account'           ).forEach(element=>{ element.innerText = 'Compte';});
+                document.querySelectorAll('.username'          ).forEach(element=>{ element.innerText = 'Nom d\'utilisateur';});
+                document.querySelectorAll('.Email'             ).forEach(element=>{ element.innerText = 'Email';});
+                document.querySelectorAll('.password'          ).forEach(element=>{ element.innerText = 'Mot de passe';});
+                // هنا تضع كود تحويل اتجاه الصفحة وعرض النصوص الفرنسية
+            }
+            
+        }
+
+        function toggleDarkMode() {
+
+            Darkmode = document.getElementById("dark-mode-toggle").checked;
+             if (Darkmode) {
+                document.body.classList.add("dark-mode");
+                document.getElementById("structure").classList.add("dark-mode");
+                
+            } else {
+                document.body.classList.remove("dark-mode");
+                document.getElementById("structure").classList.remove("dark-mode");
+                
+            }
+        }
+    </script>
+</body>
+</html>
